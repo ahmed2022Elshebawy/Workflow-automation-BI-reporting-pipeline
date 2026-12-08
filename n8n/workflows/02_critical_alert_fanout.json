@@ -1,0 +1,153 @@
+{
+  "name": "Ops Intel · 02 Critical alert fan-out",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ops-intel-alerts",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "218bf052-7e1e-5cb5-a053-d11c85ee1dff",
+      "name": "Ops Intel alert webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        120
+      ],
+      "webhookId": "ace23ebc-d05c-5210-a8d3-8b9524161252"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turn an Ops Intel outbox notification into Slack, Teams and email payloads.\nconst DASH = ($env.OPS_DASHBOARD_URL || \"http://localhost:8080\").replace(/\\/$/, \"\");\nconst esc = (s) => String(s ?? \"\").replace(/[&<>\"]/g, (c) => ({ \"&\": \"&amp;\", \"<\": \"&lt;\", \">\": \"&gt;\", '\"': \"&quot;\" }[c]));\n\nreturn $input.all().map((item) => {\n  const a = item.json.body || item.json; // webhook node v2 puts the POST body in .body\n  const kind = a.kind || a.type;\n  const titles = {\n    critical_escalation: `🚨 Critical ticket ${a.ticket_number}`,\n    sla_breach: `⏰ SLA breached · ${a.ticket_number}`,\n    brief_ready: \"📊 Weekly executive brief is ready\",\n  };\n  const title = titles[kind] || `Ops Intel alert (${kind})`;\n  const facts = kind === \"brief_ready\"\n    ? [[\"Trend\", a.overall_trend], [\"Source\", a.source], [\"Grounded\", a.grounding_passed ? \"yes\" : \"NO — review\"], [\"Window\", `${a.window_days} days`]]\n    : [[\"Priority\", a.priority], [\"Category\", a.category], [\"Issue\", a.issue_tag], [\"Branch\", a.branch_code || \"—\"],\n       [\"Department\", a.department], [\"SLA deadline\", a.sla_deadline]];\n  const summary = kind === \"brief_ready\" ? a.headline : a.summary;\n  const link = kind === \"brief_ready\" ? `${DASH}/` : `${DASH}/api/tickets/${a.ticket_number}`;\n  const color = { critical_escalation: \"DC3C3D\", sla_breach: \"F18A59\", brief_ready: \"1B64BE\" }[kind] || \"666666\";\n\n  return { json: {\n    kind,\n    slack: {\n      text: `${title}: ${summary}`,\n      blocks: [\n        { type: \"header\", text: { type: \"plain_text\", text: title.slice(0, 150) } },\n        { type: \"section\", text: { type: \"mrkdwn\", text: `*${summary || \"\"}*` } },\n        { type: \"section\", fields: facts.map(([k, v]) => ({ type: \"mrkdwn\", text: `*${k}*\\n${v ?? \"—\"}` })) },\n        { type: \"actions\", elements: [{ type: \"button\", text: { type: \"plain_text\", text: \"Open in Ops Intel\" }, url: link }] },\n      ],\n    },\n    teams: {\n      \"@type\": \"MessageCard\", \"@context\": \"https://schema.org/extensions\", themeColor: color, summary: title,\n      sections: [{ activityTitle: title, activitySubtitle: summary, facts: facts.map(([name, value]) => ({ name, value: String(value ?? \"—\") })), markdown: true }],\n      potentialAction: [{ \"@type\": \"OpenUri\", name: \"Open in Ops Intel\", targets: [{ os: \"default\", uri: link }] }],\n    },\n    email: {\n      subject: `[Ops Intel] ${title}`,\n      html: `<div style=\"font-family:system-ui,Segoe UI,sans-serif;max-width:560px\">\n        <h2 style=\"margin:0 0 8px;color:#${color}\">${esc(title)}</h2>\n        <p style=\"font-size:15px;margin:0 0 12px\"><b>${esc(summary)}</b></p>\n        <table style=\"border-collapse:collapse;font-size:14px\">${facts.map(([k, v]) => `<tr><td style=\"padding:4px 12px 4px 0;color:#666\">${esc(k)}</td><td style=\"padding:4px 0\">${esc(v ?? \"—\")}</td></tr>`).join(\"\")}</table>\n        <p style=\"margin-top:16px\"><a href=\"${esc(link)}\">Open in Ops Intel</a></p></div>`,\n    },\n  } };\n});\n"
+      },
+      "id": "02070212-886b-55b9-b440-7038589a0e7e",
+      "name": "Format alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.slack) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "3fba7600-2f68-5776-bdc1-6068940bdb14",
+      "name": "Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        540,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "notesInFlow": true,
+      "notes": "Needs env SLACK_WEBHOOK_URL. Delete this node if unused."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.TEAMS_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.teams) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "d3d231c4-3954-5052-a03f-fca02c13a37c",
+      "name": "Microsoft Teams",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        540,
+        120
+      ],
+      "onError": "continueRegularOutput",
+      "notesInFlow": true,
+      "notes": "Needs env TEAMS_WEBHOOK_URL. Delete this node if unused."
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.ALERT_EMAIL_FROM || 'ops-intel@example.com' }}",
+        "toEmail": "={{ $env.ALERT_EMAIL_TO }}",
+        "subject": "={{ $json.email.subject }}",
+        "emailFormat": "html",
+        "html": "={{ $json.email.html }}",
+        "options": {}
+      },
+      "id": "bbd396a1-b19c-5b19-91df-34c82a3d43bb",
+      "name": "Email on-call",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        540,
+        240
+      ],
+      "onError": "continueRegularOutput",
+      "notesInFlow": true,
+      "notes": "Select your SMTP credential after import."
+    }
+  ],
+  "connections": {
+    "Ops Intel alert webhook": {
+      "main": [
+        [
+          {
+            "node": "Format alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format alert": {
+      "main": [
+        [
+          {
+            "node": "Slack",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Microsoft Teams",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email on-call",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "tags": [
+    {
+      "name": "ops-intel"
+    },
+    {
+      "name": "alerts"
+    }
+  ],
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "pinData": {}
+}

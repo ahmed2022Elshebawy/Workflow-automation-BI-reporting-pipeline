@@ -1,0 +1,24 @@
+{
+  "_comment": "Fictional customer names as [latin, arabic|null]. Contact details are generated with reserved example domains.",
+  "EG": [
+    ["Ahmed Samir", "أحمد سمير"], ["Mona Adel", "منى عادل"], ["Karim Hassan", "كريم حسن"],
+    ["Yasmin Fathy", "ياسمين فتحي"], ["Omar Khaled", "عمر خالد"], ["Nourhan Mostafa", "نورهان مصطفى"],
+    ["Mahmoud Ibrahim", "محمود إبراهيم"], ["Salma Tarek", "سلمى طارق"], ["Hany Youssef", "هاني يوسف"],
+    ["Dina Magdy", "دينا مجدي"], ["Mostafa Ali", "مصطفى علي"], ["Rana Sherif", "رنا شريف"],
+    ["Tamer Nabil", "تامر نبيل"], ["Heba Gamal", "هبة جمال"], ["Sherif Ashraf", "شريف أشرف"],
+    ["Aya Hamdy", "آية حمدي"], ["Islam Fawzy", "إسلام فوزي"], ["Marwa Saad", "مروة سعد"]
+  ],
+  "SA": [
+    ["Faisal Al-Qahtani", "فيصل القحطاني"], ["Abdullah Al-Harbi", "عبدالله الحربي"],
+    ["Noura Al-Otaibi", "نورة العتيبي"], ["Reem Al-Shehri", "ريم الشهري"],
+    ["Saud Al-Dosari", "سعود الدوسري"], ["Lama Al-Ghamdi", "لمى الغامدي"],
+    ["Turki Al-Mutairi", "تركي المطيري"], ["Haya Al-Zahrani", "هيا الزهراني"],
+    ["Majed Al-Subaie", "ماجد السبيعي"], ["Sara Al-Anazi", "سارة العنزي"]
+  ],
+  "AE": [
+    ["Rashid Al-Mansoori", "راشد المنصوري"], ["Aisha Al-Suwaidi", "عائشة السويدي"],
+    ["Khalfan Al-Ketbi", "خلفان الكتبي"], ["Mariam Al-Nuaimi", "مريم النعيمي"],
+    ["Priya Nair", null], ["James Carter", null], ["Fatima Khan", null],
+    ["Ali Rezaei", null], ["Maria Santos", null], ["Daniel Okafor", null]
+  ]
+}

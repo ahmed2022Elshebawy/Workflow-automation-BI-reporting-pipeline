@@ -1,0 +1,167 @@
+{
+  "name": "Ops Intel · 01 Ingest email & WhatsApp",
+  "nodes": [
+    {
+      "parameters": {
+        "mailbox": "INBOX",
+        "postProcessAction": "read",
+        "options": {}
+      },
+      "id": "3a49d227-4b57-5ff1-ba33-114d01de7e52",
+      "name": "Email (IMAP) trigger",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "notesInFlow": true,
+      "notes": "Select your IMAP credential after import."
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ops-intel-whatsapp",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "67542100-a575-5ff2-b525-7b2f85913e98",
+      "name": "WhatsApp webhook (Meta Cloud API)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        220
+      ],
+      "webhookId": "764696dd-d18b-53ce-8c6c-e968032d03c3"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize an IMAP email or a Meta WhatsApp Cloud API webhook into Ops Intel's ingest payload.\n// Output per item: { payload: {...IngestRequest}, idempotency_key }\nconst MAX_LEN = 10000;\nconst BRANCH = ($env.DEFAULT_BRANCH_CODE || \"\").trim() || undefined; // optional: one inbox per branch\n\nfunction emailAddress(from) {\n  if (!from) return {};\n  if (typeof from === \"object\") {\n    const v = (from.value && from.value[0]) || from;\n    return { name: v.name || undefined, email: v.address || undefined };\n  }\n  const m = String(from).match(/^\\s*\"?([^\"<]*)\"?\\s*<([^>]+)>\\s*$/);\n  return m ? { name: m[1].trim() || undefined, email: m[2].trim() } : { email: String(from).trim() };\n}\n\nconst out = [];\nfor (const item of $input.all()) {\n  const j = item.json || {};\n\n  // ── WhatsApp (Meta Cloud API webhook) ──\n  const value = j.body?.entry?.[0]?.changes?.[0]?.value;\n  if (value?.messages?.length) {\n    const contact = value.contacts?.[0];\n    for (const msg of value.messages) {\n      if (msg.type !== \"text\" || !msg.text?.body) continue; // ignore media/status events\n      out.push({ json: {\n        idempotency_key: `wa:${msg.id}`.slice(0, 128).replace(/[^\\w.:-]/g, \"_\"),\n        payload: {\n          text: msg.text.body.slice(0, MAX_LEN),\n          channel: \"whatsapp\",\n          branch_code: BRANCH,\n          customer: { name: contact?.profile?.name, phone: `+${msg.from}` },\n          received_at: msg.timestamp ? new Date(Number(msg.timestamp) * 1000).toISOString() : undefined,\n        },\n      } });\n    }\n    continue;\n  }\n  if (j.body && j.headers) continue; // other webhook calls (e.g. status updates): nothing to ingest\n\n  // ── Email (IMAP trigger) ──\n  const subject = (j.subject || \"\").trim();\n  const bodyText = (j.textPlain || j.text || (j.textHtml || j.html || \"\").replace(/<[^>]+>/g, \" \")).trim();\n  const text = [subject, bodyText].filter(Boolean).join(\"\\n\\n\").replace(/\\n{3,}/g, \"\\n\\n\").slice(0, MAX_LEN);\n  if (text.length < 3) continue;\n  const messageId = j.messageId || j.metadata?.[\"message-id\"] || j.headers?.[\"message-id\"] || `${subject}|${j.date}`;\n  out.push({ json: {\n    idempotency_key: `mail:${messageId}`.slice(0, 128).replace(/[^\\w.:-]/g, \"_\"),\n    payload: {\n      text,\n      channel: \"email\",\n      branch_code: BRANCH,\n      customer: emailAddress(j.from),\n      received_at: j.date ? new Date(j.date).toISOString() : undefined,\n    },\n  } });\n}\nreturn out;\n"
+      },
+      "id": "f9655fb6-8d32-5d5f-b4ab-69f00051a83b",
+      "name": "Normalize payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.OPS_API_URL || 'http://api:8000') }}/api/tickets/ingest",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.idempotency_key }}"
+            },
+            {
+              "name": "X-API-Key",
+              "value": "={{ $env.OPS_API_KEY || '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "8ba334d0-f485-5ba4-ad24-8bc161f277fe",
+      "name": "POST /api/tickets/ingest",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// 201 → created, 409 IDEMPOTENCY_CONFLICT → duplicate delivery (safe to ignore), anything else → fail loudly.\nreturn $input.all().map((item) => {\n  const { statusCode, body } = item.json;\n  if (statusCode === 201) {\n    return { json: { outcome: \"created\", ticket_number: body.ticket_number, priority: body.triage.priority,\n                     category: body.triage.category, escalated: body.escalation.triggered } };\n  }\n  if (statusCode === 409 && body?.error?.code === \"IDEMPOTENCY_CONFLICT\") {\n    return { json: { outcome: \"duplicate_ignored\", ticket_number: body.error.details.ticket_number } };\n  }\n  throw new Error(`Ops Intel ingest failed (HTTP ${statusCode}): ${JSON.stringify(body?.error || body).slice(0, 500)}`);\n});\n"
+      },
+      "id": "c52f5878-9ca9-5aa1-ae44-64c8a80a3b5c",
+      "name": "Check result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        110
+      ]
+    }
+  ],
+  "connections": {
+    "Email (IMAP) trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp webhook (Meta Cloud API)": {
+      "main": [
+        [
+          {
+            "node": "Normalize payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize payload": {
+      "main": [
+        [
+          {
+            "node": "POST /api/tickets/ingest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /api/tickets/ingest": {
+      "main": [
+        [
+          {
+            "node": "Check result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "tags": [
+    {
+      "name": "ops-intel"
+    },
+    {
+      "name": "ingestion"
+    }
+  ],
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "pinData": {}
+}

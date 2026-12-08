@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { color-scheme: light; }
+  body { font-feature-settings: "kern"; }
+  [dir="rtl"], .rtl { font-family: "Segoe UI", "Noto Sans Arabic", Tahoma, system-ui, sans-serif; }
+  :focus-visible { outline: 2px solid #1b64be; outline-offset: 2px; }
+}
+
+@layer components {
+  .card { @apply rounded-xl border border-hairline bg-white shadow-card; }
+  .card-title { @apply text-sm font-semibold tracking-tight text-ink; }
+  .kpi { @apply p-5 transition-shadow; }
+
+  .pill { @apply inline-flex items-center gap-1.5 rounded-full border border-hairline bg-white px-2.5 py-1 font-medium text-ink; }
+  .dot { @apply inline-block h-2 w-2 rounded-full; }
+
+  .control { @apply rounded-lg border border-hairline bg-white px-3 py-1.5 text-sm text-ink shadow-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20; }
+  .field-label { @apply mb-1 block text-xs font-medium text-ink; }
+
+  .seg { @apply inline-flex rounded-lg border border-hairline bg-page p-0.5; }
+  .seg-btn { @apply rounded-md px-3 py-1 text-xs font-medium text-muted transition hover:text-ink; }
+  .seg-btn.is-active { @apply bg-white text-ink shadow-sm; }
+
+  .btn-primary { @apply inline-flex items-center gap-2 rounded-md bg-accent px-3.5 py-1.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#17579f] disabled:cursor-wait disabled:opacity-70; }
+  .btn-secondary { @apply inline-flex items-center gap-1.5 rounded-lg border border-hairline bg-white px-3 py-1.5 text-sm font-medium text-ink shadow-sm transition hover:bg-page; }
+  .btn-ghost { @apply inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-accent transition hover:bg-accent/10 disabled:opacity-50; }
+  .icon-btn { @apply rounded-md p-1.5 text-muted transition hover:bg-page hover:text-ink; }
+  .table-toggle { @apply rounded-md px-2 py-1 text-xs font-medium text-muted transition hover:bg-page hover:text-ink; }
+
+  .badge { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold; }
+  .badge-good { @apply bg-[#e8f5ea] text-good; }
+  .badge-bad { @apply bg-[#fdecea] text-bad; }
+  .badge-neutral { @apply bg-page text-muted ring-1 ring-inset ring-hairline; }
+  .badge-warn { @apply bg-[#fff6e0] text-[#7a5200]; }
+  .badge-info { @apply bg-[#e8f1fc] text-accent; }
+
+  .chip { @apply inline-flex items-center gap-1 rounded-md border border-hairline bg-page px-1.5 py-0.5 font-mono text-[11px] text-muted; }
+  button.chip { @apply cursor-pointer transition hover:border-accent hover:text-accent; }
+
+  .prio { @apply inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold; }
+  .prio-Critical { @apply bg-st-critical text-white; }
+  .prio-High { @apply bg-st-serious text-white; }
+  .prio-Medium { @apply bg-st-warning text-[#0b0b0b]; }
+  .prio-Low { @apply bg-page text-muted ring-1 ring-inset ring-hairline; }
+
+  .data-table { @apply w-full text-left text-sm; }
+  .data-table th { @apply whitespace-nowrap border-b border-hairline bg-page/60 px-4 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted; }
+  .data-table td { @apply border-b border-hairline px-4 py-3 align-top; }
+  .data-table tr:last-child td { @apply border-b-0; }
+  .data-table .num { @apply text-right tabular-nums; }
+
+  .drawer { @apply fixed inset-y-0 right-0 z-50 flex w-full max-w-[520px] translate-x-full flex-col bg-white shadow-2xl transition-transform duration-200; }
+  .drawer.is-open { @apply translate-x-0; }
+
+  .skeleton { @apply animate-pulse rounded-lg bg-page; }
+  .spinner { @apply inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white; }
+  .live-dot { @apply relative inline-flex h-2 w-2 rounded-full bg-st-good; }
+  .live-dot::after { content: ""; @apply absolute inset-0 animate-ping rounded-full bg-st-good opacity-60; }
+
+  .flash { animation: flash 1.6s ease-out; }
+  @keyframes flash { 0%, 30% { box-shadow: 0 0 0 3px rgba(27,100,190,.45); } 100% { box-shadow: 0 0 0 0 rgba(27,100,190,0); } }
+
+  .meter { @apply relative h-1.5 w-full overflow-hidden rounded-full; }
+}
+
+@layer utilities {
+  .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+}

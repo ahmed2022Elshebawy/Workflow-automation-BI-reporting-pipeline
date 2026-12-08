@@ -1,0 +1,173 @@
+{
+  "name": "Ops Intel · 03 Weekly executive brief delivery",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8,
+              "triggerAtMinute": 5
+            }
+          ]
+        }
+      },
+      "id": "9f1f04f3-a50b-57e5-b8d9-45baf7fc8422",
+      "name": "Every Monday 08:05",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "fbc588a7-9471-5659-b95b-31b115aabb11",
+      "name": "Run now (test)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.OPS_API_URL || 'http://api:8000') }}/api/reports/executive-brief",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $env.OPS_API_KEY || '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ window_days: 7, force_regenerate: false }) }}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "61cbffa8-31bd-5c02-9714-8f8a39851336",
+      "name": "POST /api/reports/executive-brief",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Render the grounded executive brief (already validated server-side) as an HTML email.\nconst DASH = ($env.OPS_DASHBOARD_URL || \"http://localhost:8080\").replace(/\\/$/, \"\");\nconst esc = (s) => String(s ?? \"\").replace(/[&<>\"]/g, (c) => ({ \"&\": \"&amp;\", \"<\": \"&lt;\", \">\": \"&gt;\", '\"': \"&quot;\" }[c]));\n\nreturn $input.all().map((item) => {\n  const { statusCode, body } = item.json;\n  if (statusCode !== 200 && statusCode !== 201) {\n    throw new Error(`Brief request failed (HTTP ${statusCode}): ${JSON.stringify(body?.error || body).slice(0, 400)}`);\n  }\n  const b = body.brief;\n  const list = (items, fn) => `<ul style=\"padding-left:18px;margin:6px 0 14px\">${items.map((x) => `<li style=\"margin:4px 0\">${fn(x)}</li>`).join(\"\")}</ul>`;\n  const badge = body.grounding.passed\n    ? '<span style=\"background:#e8f5ea;color:#006c10;padding:2px 8px;border-radius:10px;font-size:12px\">✓ Verified grounded</span>'\n    : '<span style=\"background:#fdecea;color:#b3261e;padding:2px 8px;border-radius:10px;font-size:12px\">⚠ Grounding issues — review</span>';\n  const html = `<div style=\"font-family:system-ui,Segoe UI,sans-serif;max-width:640px;color:#191919\">\n    <p style=\"color:#666;font-size:13px;margin:0\">Ops Intel · weekly executive brief · ${esc(body.window_days)}-day window · ${badge}</p>\n    <h1 style=\"font-size:20px;line-height:1.35;margin:8px 0 4px\">${esc(b.headline)}</h1>\n    <p style=\"margin:0 0 16px;color:#666\">Overall trend: <b>${esc(b.overall_trend)}</b></p>\n    <h3 style=\"color:#006c10;margin-bottom:0\">Key wins</h3>${list(b.key_wins, (p) => `<b>${esc(p.headline)}</b> — ${esc(p.detail)}`)}\n    <h3 style=\"color:#b3261e;margin-bottom:0\">Operational bottlenecks</h3>${list(b.operational_bottlenecks, (p) => `<b>${esc(p.headline)}</b> — ${esc(p.detail)}`)}\n    <h3 style=\"margin-bottom:0\">Root cause patterns</h3>${list(b.root_cause_patterns, (r) => `<b>${esc(r.pattern)}</b> — ${esc(r.explanation)}`)}\n    <h3 style=\"margin-bottom:0\">Top 3 actions</h3>\n    <ol style=\"padding-left:18px;margin:6px 0 14px\">${b.recommended_actions.map((a) => `<li style=\"margin:6px 0\"><b>${esc(a.action)}</b><br><span style=\"color:#666;font-size:13px\">${esc(a.owner_department)} · ${esc(a.time_horizon)} — ${esc(a.rationale)}</span></li>`).join(\"\")}</ol>\n    ${b.data_caveats.length ? `<p style=\"color:#666;font-size:12px\">${b.data_caveats.map(esc).join(\"<br>\")}</p>` : \"\"}\n    <p><a href=\"${DASH}/\">Open the live dashboard</a></p></div>`;\n  return { json: { subject: `Ops Intel weekly brief: ${b.overall_trend} — ${b.headline}`.slice(0, 200), html, brief_id: body.id } };\n});\n"
+      },
+      "id": "321e8fd6-0554-5514-9fca-2071ca1ce748",
+      "name": "Build executive digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.ALERT_EMAIL_FROM || 'ops-intel@example.com' }}",
+        "toEmail": "={{ $env.EXEC_DIGEST_TO }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {}
+      },
+      "id": "54546d2b-81e4-5b45-ac3e-53bc42e5080e",
+      "name": "Email the C-suite",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        780,
+        100
+      ],
+      "onError": "continueRegularOutput",
+      "notesInFlow": true,
+      "notes": "Select your SMTP credential after import."
+    }
+  ],
+  "connections": {
+    "Every Monday 08:05": {
+      "main": [
+        [
+          {
+            "node": "POST /api/reports/executive-brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now (test)": {
+      "main": [
+        [
+          {
+            "node": "POST /api/reports/executive-brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /api/reports/executive-brief": {
+      "main": [
+        [
+          {
+            "node": "Build executive digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build executive digest": {
+      "main": [
+        [
+          {
+            "node": "Email the C-suite",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "tags": [
+    {
+      "name": "ops-intel"
+    },
+    {
+      "name": "reporting"
+    }
+  ],
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "pinData": {}
+}

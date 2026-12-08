@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ops Intel — Executive Operations Command Center</title>
+  <meta name="description" content="Bilingual AI ticket triage, SLA tracking and grounded executive BI." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b64be'/%3E%3Cpath d='M9 21l5-6 4 4 5-8' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/dashboard/styles.css" />
+</head>
+<body class="bg-page text-ink antialiased">
+  <!-- ═════════════════════════ HEADER ═════════════════════════ -->
+  <header class="z-30 border-b lg:sticky lg:top-0 border-hairline bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-6 gap-y-3 px-5 py-3 lg:px-8">
+      <div class="flex items-center gap-3">
+        <svg class="h-9 w-9 shrink-0" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#1b64be" />
+          <path d="M9 21l5-6 4 4 5-8" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div class="leading-tight">
+          <h1 class="text-[15px] font-semibold tracking-tight">Ops Intel</h1>
+          <p class="text-xs text-muted">Executive Operations Command Center</p>
+        </div>
+      </div>
+
+      <div id="status-pills" class="flex flex-wrap items-center gap-2 text-xs" aria-live="polite">
+        <span class="pill"><span class="dot bg-slate-300"></span>Connecting…</span>
+      </div>
+
+      <div class="ml-auto flex flex-wrap items-center gap-2">
+        <label class="sr-only" for="branch-select">Branch</label>
+        <select id="branch-select" class="control">
+          <option value="">All branches</option>
+        </select>
+
+        <div class="seg" role="radiogroup" aria-label="Comparison window">
+          <button type="button" class="seg-btn is-active" data-window="7" role="radio" aria-checked="true">7d</button>
+          <button type="button" class="seg-btn" data-window="14" role="radio" aria-checked="false">14d</button>
+        </div>
+
+        <button type="button" id="open-simulator" class="btn-secondary">
+          <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"/></svg>
+          Test live ingestion
+        </button>
+
+        <div class="flex items-center gap-2 rounded-lg border border-hairline bg-white py-1 pl-3 pr-1">
+          <label class="flex cursor-pointer items-center gap-1.5 text-xs text-muted" title="Ignore the brief cached for this window in the last hour">
+            <input id="force-toggle" type="checkbox" class="h-3.5 w-3.5 accent-[#1b64be]" />
+            Force regenerate
+          </label>
+          <button type="button" id="generate-brief" class="btn-primary">
+            <span class="spinner hidden" aria-hidden="true"></span>
+            <span class="label">Generate executive brief</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-[1440px] space-y-5 px-5 py-5 lg:px-8">
+    <!-- context line -->
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <p class="text-sm text-muted">
+        <span id="scope-label" class="font-medium text-ink">All branches</span>
+        · <span id="period-label">—</span>
+      </p>
+      <p class="text-xs text-muted">Every number on this page is computed in PostgreSQL · <span id="updated-at">—</span></p>
+    </div>
+
+    <!-- ═════════════════════════ KPI ROW ═════════════════════════ -->
+    <section id="kpi-row" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Key performance indicators">
+      <article class="card kpi" id="kpi-total_tickets"><div class="skeleton h-24"></div></article>
+      <article class="card kpi" id="kpi-open_backlog"><div class="skeleton h-24"></div></article>
+      <article class="card kpi" id="kpi-avg_resolution_hours"><div class="skeleton h-24"></div></article>
+      <article class="card kpi" id="kpi-sla_compliance_rate_pct"><div class="skeleton h-24"></div></article>
+    </section>
+
+    <!-- ═════════════════════════ BRIEF + FEED ═════════════════════════ -->
+    <section class="grid grid-cols-1 gap-5 xl:grid-cols-12">
+      <article id="brief-panel" class="card xl:col-span-8" aria-labelledby="brief-title">
+        <div class="flex flex-wrap items-center gap-2 border-b border-hairline px-5 py-3.5">
+          <h2 id="brief-title" class="card-title">AI Executive Brief</h2>
+          <span class="text-xs text-muted">Company-wide</span>
+          <div id="brief-badges" class="ml-auto flex flex-wrap items-center gap-2"></div>
+        </div>
+        <div id="brief-body" class="px-5 py-5">
+          <div class="skeleton h-40"></div>
+        </div>
+      </article>
+
+      <article id="feed-panel" class="card flex flex-col xl:col-span-4" aria-labelledby="feed-title">
+        <div class="flex items-center gap-2 border-b border-hairline px-4 py-3.5">
+          <h2 id="feed-title" class="card-title">Live tickets</h2>
+          <span class="live-dot" aria-hidden="true"></span>
+          <div class="seg ml-auto" role="tablist" aria-label="Feed filter">
+            <button type="button" class="seg-btn is-active" data-feed="all" role="tab" aria-selected="true">Recent</button>
+            <button type="button" class="seg-btn" data-feed="critical" role="tab" aria-selected="false">Critical</button>
+          </div>
+        </div>
+        <ul id="feed-list" class="max-h-[640px] flex-1 divide-y divide-hairline overflow-y-auto" aria-live="polite">
+          <li class="p-4"><div class="skeleton h-16"></div></li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- ═════════════════════════ CHARTS ═════════════════════════ -->
+    <section class="grid grid-cols-1 gap-5 xl:grid-cols-2">
+      <article id="chart-category" class="card" aria-labelledby="cat-title">
+        <div class="flex flex-wrap items-start gap-2 px-5 pt-4">
+          <div>
+            <h2 id="cat-title" class="card-title">Tickets by category</h2>
+            <p id="cat-callout" class="mt-0.5 text-xs text-muted">This window vs the previous one</p>
+          </div>
+          <button type="button" class="table-toggle ml-auto" data-target="cat">Table view</button>
+        </div>
+        <div class="px-3 pb-4 pt-2">
+          <div class="chart-wrap h-[260px]"><canvas id="cat-canvas" role="img" aria-label="Tickets by category, this window versus previous window"></canvas></div>
+          <div id="cat-table" class="hidden px-2"></div>
+        </div>
+      </article>
+
+      <article id="chart-priority" class="card" aria-labelledby="prio-title">
+        <div class="flex flex-wrap items-start gap-2 px-5 pt-4">
+          <div>
+            <h2 id="prio-title" class="card-title">Priority mix &amp; SLA risk</h2>
+            <p class="mt-0.5 text-xs text-muted">Tickets by priority · live SLA exposure on the open backlog</p>
+          </div>
+          <button type="button" class="table-toggle ml-auto" data-target="prio">Table view</button>
+        </div>
+        <div class="grid grid-cols-1 gap-4 px-3 pb-4 pt-2 md:grid-cols-[1fr_200px]">
+          <div>
+            <div class="chart-wrap h-[260px]"><canvas id="prio-canvas" role="img" aria-label="Tickets by priority, this window versus previous window"></canvas></div>
+            <div id="prio-table" class="hidden px-2"></div>
+          </div>
+          <ul id="sla-risk" class="space-y-2 px-2 md:px-0 md:pr-2" aria-label="SLA risk"></ul>
+        </div>
+      </article>
+    </section>
+
+    <!-- ═════════════════════════ THEMES + BRANCHES ═════════════════════════ -->
+    <section class="grid grid-cols-1 gap-5 2xl:grid-cols-12">
+      <article id="themes-panel" class="card 2xl:col-span-7" aria-labelledby="themes-title">
+        <div class="border-b border-hairline px-5 py-3.5">
+          <h2 id="themes-title" class="card-title">Top recurring issue themes</h2>
+          <p class="mt-0.5 text-xs text-muted">Ranked by volume this window · most affected branches · latest customer summaries (EN / AR)</p>
+        </div>
+        <div class="overflow-x-auto"><table class="data-table" id="themes-table"></table></div>
+      </article>
+
+      <article id="branches-panel" class="card 2xl:col-span-5" aria-labelledby="branches-title">
+        <div class="border-b border-hairline px-5 py-3.5">
+          <h2 id="branches-title" class="card-title">Branch hotspots</h2>
+          <p class="mt-0.5 text-xs text-muted">Volume, SLA compliance and live backlog per branch</p>
+        </div>
+        <div class="overflow-x-auto"><table class="data-table" id="branches-table"></table></div>
+      </article>
+    </section>
+
+    <footer class="pb-6 pt-2 text-center text-xs text-muted">
+      Ops Intel <span id="app-version"></span> · Deterministic SQL analytics · Grounded LLM narrative ·
+      <a class="underline decoration-dotted underline-offset-2 hover:text-ink" href="/docs">API docs</a>
+    </footer>
+  </main>
+
+  <!-- ═════════════════════════ SIMULATOR DRAWER ═════════════════════════ -->
+  <div id="sim-backdrop" class="fixed inset-0 z-40 hidden bg-slate-900/30"></div>
+  <aside id="simulator" class="drawer" aria-hidden="true" aria-labelledby="sim-title" role="dialog">
+    <div class="flex items-center gap-2 border-b border-hairline px-5 py-4">
+      <div>
+        <h2 id="sim-title" class="text-base font-semibold">Test live ingestion</h2>
+        <p class="text-xs text-muted">Paste a real complaint in English or Arabic and watch the AI triage it.</p>
+      </div>
+      <button type="button" id="close-simulator" class="icon-btn ml-auto" aria-label="Close">
+        <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.3 5.3a1 1 0 011.4 0L10 8.6l3.3-3.3a1 1 0 111.4 1.4L11.4 10l3.3 3.3a1 1 0 01-1.4 1.4L10 11.4l-3.3 3.3a1 1 0 01-1.4-1.4L8.6 10 5.3 6.7a1 1 0 010-1.4z"/></svg>
+      </button>
+    </div>
+
+    <div class="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+      <div>
+        <p class="mb-1.5 text-xs font-medium text-muted">Try a sample</p>
+        <div class="flex flex-wrap gap-2" id="samples"></div>
+      </div>
+
+      <form id="sim-form" class="space-y-3" novalidate>
+        <div>
+          <label for="sim-text" class="field-label">Complaint text</label>
+          <textarea id="sim-text" rows="5" dir="auto" required minlength="3" maxlength="10000" class="control w-full resize-y leading-relaxed" placeholder="e.g. الطلب بتاعي متأخر 5 أيام والمندوب مش بيرد…"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="sim-branch" class="field-label">Branch</label>
+            <select id="sim-branch" class="control w-full"><option value="">— None —</option></select>
+          </div>
+          <div>
+            <label for="sim-channel" class="field-label">Channel</label>
+            <select id="sim-channel" class="control w-full">
+              <option value="whatsapp">WhatsApp</option>
+              <option value="email">Email</option>
+              <option value="web">Web</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="sim-name" class="field-label">Customer name <span class="font-normal text-muted">(optional)</span></label>
+          <input id="sim-name" type="text" maxlength="160" dir="auto" class="control w-full" placeholder="Ahmed Samir / أحمد سمير" />
+        </div>
+        <p id="sim-error" class="hidden rounded-md bg-red-50 px-3 py-2 text-sm text-bad" role="alert"></p>
+        <button type="submit" id="sim-submit" class="btn-primary w-full justify-center py-2.5">
+          <span class="spinner hidden" aria-hidden="true"></span>
+          <span class="label">Submit &amp; triage</span>
+        </button>
+      </form>
+
+      <section id="sim-result" class="hidden" aria-live="polite"></section>
+    </div>
+  </aside>
+
+  <div id="toasts" class="pointer-events-none fixed bottom-4 left-4 z-[60] flex w-[360px] max-w-[calc(100vw-2rem)] flex-col gap-2"></div>
+
+  <script src="/dashboard/vendor/chart.umd.min.js"></script>
+  <script src="/dashboard/app.js"></script>
+</body>
+</html>

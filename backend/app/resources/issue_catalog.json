@@ -1,0 +1,352 @@
+{
+  "fiber_outage": {
+    "label_en": "Home internet outage",
+    "label_ar": "انقطاع خدمة الإنترنت المنزلي",
+    "category": "Technical",
+    "department": "TECHNICAL_SUPPORT",
+    "product": "Home Fiber",
+    "priority_weights": {
+      "Critical": 0.6,
+      "High": 0.4
+    },
+    "suggested_action": "Check the area outage dashboard for {area}; link the ticket to the master incident and push a proactive SMS with ETA.",
+    "reply_en": "Hi {first_name}, we're sorry for the disruption. We've confirmed a service outage affecting {area} and our network team is working on it now. We'll message you as soon as service is restored.",
+    "reply_ar": "مرحباً {first_name}، نعتذر عن الإزعاج. تم تأكيد وجود عطل في الخدمة بمنطقة {area_ar} وفريق الشبكة يعمل على إصلاحه الآن، وسنرسل لك رسالة فور عودة الخدمة."
+  },
+  "slow_internet": {
+    "label_en": "Slow internet speed",
+    "label_ar": "بطء سرعة الإنترنت",
+    "category": "Technical",
+    "department": "TECHNICAL_SUPPORT",
+    "product": "Home Fiber 100 Mbps",
+    "priority_weights": {
+      "High": 0.1,
+      "Medium": 0.7,
+      "Low": 0.2
+    },
+    "suggested_action": "Run remote line diagnostics and a speed-profile check; book a technician if line attenuation is out of range.",
+    "reply_en": "Hi {first_name}, thanks for reporting this. We're running a remote check on your line now and will update you with the results shortly.",
+    "reply_ar": "مرحباً {first_name}، شكراً لإبلاغنا. نقوم الآن بفحص الخط عن بُعد وسنوافيك بالنتيجة في أقرب وقت."
+  },
+  "sim_activation_failure": {
+    "label_en": "SIM not activated",
+    "label_ar": "عدم تفعيل الشريحة",
+    "category": "Technical",
+    "department": "TECHNICAL_SUPPORT",
+    "product": "Mobile SIM",
+    "priority_weights": {
+      "High": 0.7,
+      "Medium": 0.3
+    },
+    "suggested_action": "Verify KYC status and HLR provisioning; re-push activation and confirm to the customer by SMS.",
+    "reply_en": "Hi {first_name}, we're sorry your SIM isn't active yet. We're re-checking the activation on our side and will confirm by SMS once it's working.",
+    "reply_ar": "مرحباً {first_name}، نأسف لعدم تفعيل الشريحة حتى الآن. نقوم بمراجعة التفعيل من جهتنا وسنؤكد لك برسالة نصية فور تشغيلها."
+  },
+  "no_signal": {
+    "label_en": "No mobile signal",
+    "label_ar": "انعدام إشارة الشبكة",
+    "category": "Technical",
+    "department": "TECHNICAL_SUPPORT",
+    "product": "Mobile network",
+    "priority_weights": {
+      "High": 0.6,
+      "Medium": 0.4
+    },
+    "suggested_action": "Check cell-site alarms near {area}; open a RAN ticket if a site is down.",
+    "reply_en": "Hi {first_name}, sorry about the signal problem. We're checking the network sites near {area} and will update you shortly.",
+    "reply_ar": "مرحباً {first_name}، نعتذر عن مشكلة الإشارة. نقوم بفحص أبراج الشبكة القريبة من {area_ar} وسنوافيك بالتحديث قريباً."
+  },
+  "app_login_failure": {
+    "label_en": "App login failure",
+    "label_ar": "تعذر تسجيل الدخول إلى التطبيق",
+    "category": "Technical",
+    "department": "TECHNICAL_SUPPORT",
+    "product": "Mobile app",
+    "priority_weights": {
+      "Medium": 0.7,
+      "Low": 0.3
+    },
+    "suggested_action": "Check auth-service status; reset the OTP channel for the account and confirm the app version.",
+    "reply_en": "Hi {first_name}, sorry for the trouble logging in. Please make sure the app is updated; meanwhile we've reset the verification on your account and will confirm shortly.",
+    "reply_ar": "مرحباً {first_name}، نعتذر عن مشكلة تسجيل الدخول. يرجى التأكد من تحديث التطبيق، وقد قمنا بإعادة ضبط التحقق على حسابك وسنؤكد لك قريباً."
+  },
+  "router_fault": {
+    "label_en": "Router malfunction",
+    "label_ar": "عطل في الراوتر",
+    "category": "Technical",
+    "department": "TECHNICAL_SUPPORT",
+    "product": "Wi-Fi router",
+    "priority_weights": {
+      "High": 0.4,
+      "Medium": 0.6
+    },
+    "suggested_action": "Run remote router diagnostics; if a hardware fault is confirmed, arrange a swap through logistics.",
+    "reply_en": "Hi {first_name}, sorry your router is giving you trouble. We're running a remote diagnostic and will arrange a replacement if needed.",
+    "reply_ar": "مرحباً {first_name}، نأسف لمشكلة الراوتر. نقوم بفحصه عن بُعد وسنرتب استبداله إذا لزم الأمر."
+  },
+  "double_charge": {
+    "label_en": "Duplicate charge",
+    "label_ar": "خصم مكرر",
+    "category": "Billing",
+    "department": "BILLING_FINANCE",
+    "product": "Monthly bill",
+    "priority_weights": {
+      "High": 0.7,
+      "Medium": 0.3
+    },
+    "suggested_action": "Verify the duplicate transaction in the payment gateway and initiate reversal of the duplicate {currency} {amount} charge.",
+    "reply_en": "Hi {first_name}, we're sorry about the duplicate charge of {currency} {amount}. We're verifying it with our payments team and will reverse the duplicate once confirmed.",
+    "reply_ar": "مرحباً {first_name}، نعتذر عن الخصم المكرر بقيمة {amount} {currency_ar}. نراجع العملية مع فريق المدفوعات وسيتم رد المبلغ المكرر فور التأكد."
+  },
+  "incorrect_bill": {
+    "label_en": "Incorrect bill",
+    "label_ar": "خطأ في الفاتورة",
+    "category": "Billing",
+    "department": "BILLING_FINANCE",
+    "product": "Monthly bill",
+    "priority_weights": {
+      "High": 0.2,
+      "Medium": 0.8
+    },
+    "suggested_action": "Audit invoice line items against plan and usage records; issue a credit note if overbilled.",
+    "reply_en": "Hi {first_name}, thanks for flagging this. We're reviewing your latest bill line by line and will correct it if there's an error.",
+    "reply_ar": "مرحباً {first_name}، شكراً لتنبيهنا. نراجع فاتورتك الأخيرة بالتفصيل وسنقوم بتصحيحها إذا كان هناك خطأ."
+  },
+  "recharge_not_applied": {
+    "label_en": "Recharge not credited",
+    "label_ar": "عدم إضافة الرصيد المشحون",
+    "category": "Billing",
+    "department": "BILLING_FINANCE",
+    "product": "Prepaid recharge",
+    "priority_weights": {
+      "High": 0.6,
+      "Medium": 0.4
+    },
+    "suggested_action": "Trace the top-up transaction reference; manually credit the balance if the payment succeeded.",
+    "reply_en": "Hi {first_name}, sorry your recharge hasn't shown up. We're tracing the payment now and will add the balance to your line as soon as it's confirmed.",
+    "reply_ar": "مرحباً {first_name}، نأسف لعدم إضافة الرصيد. نتتبع عملية الدفع الآن وسنضيف الرصيد إلى خطك فور التأكد منها."
+  },
+  "refund_delay": {
+    "label_en": "Delayed refund",
+    "label_ar": "تأخر استرداد المبلغ",
+    "category": "Billing",
+    "department": "BILLING_FINANCE",
+    "product": "Refund",
+    "priority_weights": {
+      "High": 0.3,
+      "Medium": 0.7
+    },
+    "suggested_action": "Check refund status with finance; share the bank reference number and expected value date with the customer.",
+    "reply_en": "Hi {first_name}, sorry for the wait on your refund. We're checking its status with our finance team and will share the transfer reference with you.",
+    "reply_ar": "مرحباً {first_name}، نعتذر عن تأخر استرداد المبلغ. نتابع حالته مع الإدارة المالية وسنرسل لك رقم مرجع التحويل."
+  },
+  "unexpected_roaming_charge": {
+    "label_en": "Unexpected roaming charges",
+    "label_ar": "رسوم تجوال غير متوقعة",
+    "category": "Billing",
+    "department": "BILLING_FINANCE",
+    "product": "Roaming bundle",
+    "priority_weights": {
+      "High": 0.4,
+      "Medium": 0.6
+    },
+    "suggested_action": "Review roaming CDRs and bundle activation; apply a goodwill credit if the roaming bundle failed to attach.",
+    "reply_en": "Hi {first_name}, we understand the concern about the roaming charges. We're reviewing the usage records and your bundle and will get back to you with the findings.",
+    "reply_ar": "مرحباً {first_name}، نتفهم قلقك بشأن رسوم التجوال. نراجع سجلات الاستخدام والباقة وسنعود إليك بالنتيجة."
+  },
+  "late_delivery": {
+    "label_en": "Late delivery",
+    "label_ar": "تأخر التوصيل",
+    "category": "Delivery/Logistics",
+    "department": "LOGISTICS",
+    "product": "Device order",
+    "priority_weights": {
+      "High": 0.5,
+      "Medium": 0.5
+    },
+    "suggested_action": "Contact the courier partner about {order_id}; confirm a new ETA and flag the account if this is a repeat delay.",
+    "reply_en": "Hi {first_name}, we're sorry your order {order_id} is late. We've escalated it with our delivery partner and will confirm the new delivery time today.",
+    "reply_ar": "مرحباً {first_name}، نعتذر عن تأخر طلبك رقم {order_id}. تم التصعيد مع شركة الشحن وسنؤكد لك موعد التسليم الجديد اليوم."
+  },
+  "courier_unreachable": {
+    "label_en": "Courier unreachable",
+    "label_ar": "تعذر التواصل مع المندوب",
+    "category": "Delivery/Logistics",
+    "department": "LOGISTICS",
+    "product": "Device order",
+    "priority_weights": {
+      "High": 0.3,
+      "Medium": 0.7
+    },
+    "suggested_action": "Reach the assigned courier through the partner hub; share the courier's contact or reassign the shipment.",
+    "reply_en": "Hi {first_name}, sorry you couldn't reach the courier. We're contacting the delivery hub now and will share an update on order {order_id} shortly.",
+    "reply_ar": "مرحباً {first_name}، نعتذر عن عدم تمكنك من التواصل مع المندوب. نتواصل الآن مع مركز التوزيع وسنوافيك بتحديث عن الطلب {order_id} قريباً."
+  },
+  "wrong_item_delivered": {
+    "label_en": "Wrong item delivered",
+    "label_ar": "توصيل منتج خاطئ",
+    "category": "Delivery/Logistics",
+    "department": "LOGISTICS",
+    "product": "Wi-Fi router",
+    "priority_weights": {
+      "High": 0.3,
+      "Medium": 0.7
+    },
+    "suggested_action": "Arrange pickup of the wrong item and dispatch the correct one for {order_id}; check for a warehouse picking error.",
+    "reply_en": "Hi {first_name}, we apologise for sending the wrong item. We'll arrange a pickup and send the correct item for order {order_id} at no cost.",
+    "reply_ar": "مرحباً {first_name}، نعتذر عن إرسال منتج خاطئ. سنرتب استلامه وإرسال المنتج الصحيح للطلب {order_id} دون أي تكلفة."
+  },
+  "damaged_package": {
+    "label_en": "Damaged delivery",
+    "label_ar": "وصول الشحنة تالفة",
+    "category": "Delivery/Logistics",
+    "department": "LOGISTICS",
+    "product": "Smartphone",
+    "priority_weights": {
+      "High": 0.2,
+      "Medium": 0.8
+    },
+    "suggested_action": "Request photos, open a damage claim with the carrier and dispatch a replacement for {order_id}.",
+    "reply_en": "Hi {first_name}, we're sorry your order arrived damaged. Could you share a photo of the package? We'll arrange a replacement right away.",
+    "reply_ar": "مرحباً {first_name}، نأسف لوصول طلبك تالفاً. هل يمكنك إرسال صورة للشحنة؟ سنرتب الاستبدال فوراً."
+  },
+  "failed_delivery_attempt": {
+    "label_en": "Disputed failed delivery attempt",
+    "label_ar": "محاولة توصيل فاشلة محل اعتراض",
+    "category": "Delivery/Logistics",
+    "department": "LOGISTICS",
+    "product": "Device order",
+    "priority_weights": {
+      "Medium": 0.4,
+      "Low": 0.6
+    },
+    "suggested_action": "Verify the courier attempt log for {order_id}; reschedule delivery for the customer's preferred slot.",
+    "reply_en": "Hi {first_name}, sorry about the missed delivery. Please let us know a convenient time and we'll reschedule order {order_id}.",
+    "reply_ar": "مرحباً {first_name}، نعتذر عن عدم إتمام التسليم. يرجى إخبارنا بالموعد المناسب لك وسنعيد جدولة الطلب {order_id}."
+  },
+  "long_branch_wait": {
+    "label_en": "Long branch waiting time",
+    "label_ar": "طول الانتظار في الفرع",
+    "category": "Operations",
+    "department": "BRANCH_OPERATIONS",
+    "product": null,
+    "priority_weights": {
+      "Medium": 0.3,
+      "Low": 0.7
+    },
+    "suggested_action": "Share feedback with the branch manager; review the staffing roster and queue-system data for peak hours.",
+    "reply_en": "Hi {first_name}, thank you for your feedback and sorry for the long wait. We've shared it with the branch manager to improve staffing at peak times.",
+    "reply_ar": "مرحباً {first_name}، شكراً لملاحظتك ونعتذر عن طول الانتظار. تمت مشاركة ملاحظتك مع مدير الفرع لتحسين توزيع الموظفين في أوقات الذروة."
+  },
+  "staff_conduct": {
+    "label_en": "Staff conduct complaint",
+    "label_ar": "شكوى من سلوك أحد الموظفين",
+    "category": "Operations",
+    "department": "BRANCH_OPERATIONS",
+    "product": null,
+    "priority_weights": {
+      "High": 0.4,
+      "Medium": 0.6
+    },
+    "requires_human_review": true,
+    "suggested_action": "Escalate to the branch manager and HR for review; contact the customer within 24 hours.",
+    "reply_en": "Hi {first_name}, we're sorry for your experience. This is not the service we expect from our team; the branch manager will review it and contact you personally.",
+    "reply_ar": "مرحباً {first_name}، نأسف لما تعرضت له. هذا لا يمثل مستوى الخدمة الذي نلتزم به، وسيقوم مدير الفرع بمراجعة الأمر والتواصل معك شخصياً."
+  },
+  "technician_no_show": {
+    "label_en": "Technician missed appointment",
+    "label_ar": "عدم حضور الفني في الموعد",
+    "category": "Operations",
+    "department": "BRANCH_OPERATIONS",
+    "product": "Installation visit",
+    "priority_weights": {
+      "High": 0.7,
+      "Medium": 0.3
+    },
+    "suggested_action": "Check the field-service dispatch log; rebook the earliest slot and notify the field supervisor.",
+    "reply_en": "Hi {first_name}, we apologise that the technician didn't arrive. We're booking you the earliest available appointment and will confirm the time.",
+    "reply_ar": "مرحباً {first_name}، نعتذر عن عدم حضور الفني. نقوم بحجز أقرب موعد متاح وسنؤكد لك التوقيت."
+  },
+  "branch_closed_unexpectedly": {
+    "label_en": "Branch closed during opening hours",
+    "label_ar": "إغلاق الفرع خلال ساعات العمل",
+    "category": "Operations",
+    "department": "BRANCH_OPERATIONS",
+    "product": null,
+    "priority_weights": {
+      "Medium": 0.8,
+      "Low": 0.2
+    },
+    "suggested_action": "Verify the branch opening log with regional ops; correct store hours on the website and maps listings.",
+    "reply_en": "Hi {first_name}, sorry the branch was closed during opening hours. We're checking with the regional team and will make sure the listed hours are accurate.",
+    "reply_ar": "مرحباً {first_name}، نعتذر عن إغلاق الفرع خلال ساعات العمل. نتحقق من الأمر مع الإدارة الإقليمية وسنتأكد من دقة مواعيد العمل."
+  },
+  "pos_system_down": {
+    "label_en": "Branch POS/payment systems down",
+    "label_ar": "توقف أنظمة الدفع ونقاط البيع في الفرع",
+    "category": "Operations",
+    "department": "BRANCH_OPERATIONS",
+    "product": "POS / payment terminals",
+    "priority_weights": {
+      "Critical": 1.0
+    },
+    "suggested_action": "Open a P1 with IT for branch POS/payment terminals; enable offline sales mode and notify regional ops.",
+    "reply_en": "Thanks for reporting. A priority incident has been opened with IT for the branch payment systems and regional operations has been notified.",
+    "reply_ar": "شكراً للإبلاغ. تم فتح بلاغ عاجل لدى فريق تقنية المعلومات بخصوص أنظمة الدفع في الفرع وتم إخطار العمليات الإقليمية."
+  },
+  "plan_inquiry": {
+    "label_en": "Plan inquiry",
+    "label_ar": "استفسار عن الباقات",
+    "category": "General",
+    "department": "CUSTOMER_CARE",
+    "product": "Family plans",
+    "priority_weights": {
+      "Low": 1.0
+    },
+    "suggested_action": "Send the plan comparison and current promotions; offer a callback from sales.",
+    "reply_en": "Hi {first_name}, thanks for your interest! We'll send you our current plans and offers, and a sales advisor can call you if you'd like.",
+    "reply_ar": "مرحباً {first_name}، شكراً لاهتمامك! سنرسل لك الباقات والعروض الحالية، ويمكن لأحد مستشاري المبيعات الاتصال بك إذا رغبت."
+  },
+  "positive_feedback": {
+    "label_en": "Positive feedback",
+    "label_ar": "إشادة بالخدمة",
+    "category": "General",
+    "department": "CUSTOMER_CARE",
+    "product": null,
+    "priority_weights": {
+      "Low": 1.0
+    },
+    "suggested_action": "Log the compliment and share it with the branch/team mentioned.",
+    "reply_en": "Hi {first_name}, thank you so much for the kind words! We've shared them with the team.",
+    "reply_ar": "مرحباً {first_name}، شكراً جزيلاً على كلماتك الطيبة! تمت مشاركتها مع الفريق."
+  },
+  "contract_cancellation_request": {
+    "label_en": "Contract cancellation request",
+    "label_ar": "طلب إلغاء التعاقد",
+    "category": "General",
+    "department": "CUSTOMER_CARE",
+    "product": "Home Fiber contract",
+    "priority_weights": {
+      "Medium": 0.7,
+      "Low": 0.3
+    },
+    "requires_human_review": true,
+    "suggested_action": "Route to the retention team; verify the contract end date and any early-termination terms before processing.",
+    "reply_en": "Hi {first_name}, we're sorry to hear you'd like to cancel. A member of our team will contact you to review your contract and options.",
+    "reply_ar": "مرحباً {first_name}، يؤسفنا رغبتك في إلغاء الاشتراك. سيتواصل معك أحد أعضاء فريقنا لمراجعة العقد والخيارات المتاحة."
+  },
+  "general_inquiry": {
+    "label_en": "General inquiry",
+    "label_ar": "استفسار عام",
+    "category": "General",
+    "department": "CUSTOMER_CARE",
+    "product": null,
+    "priority_weights": {
+      "Low": 0.7,
+      "Medium": 0.3
+    },
+    "suggested_action": "Review the message manually, identify the customer's need and route to the right team.",
+    "reply_en": "Hi {first_name}, thank you for contacting us. A member of our team is reviewing your message and will get back to you shortly.",
+    "reply_ar": "مرحباً {first_name}، شكراً لتواصلك معنا. يقوم أحد أعضاء فريقنا بمراجعة رسالتك وسنعود إليك قريباً."
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "text": "URGENT: Internet completely down in Nasr City since 9am. All my neighbours in the building have no connection either. I work from home. Account ACC-4471920.",
+  "channel": "email",
+  "branch_code": "CAI-01",
+  "customer": {
+    "name": "Karim Hassan",
+    "email": "karim.hassan@example.com"
+  }
+}

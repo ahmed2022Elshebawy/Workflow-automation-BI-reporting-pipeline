@@ -1,0 +1,32 @@
+[
+  {
+    "code": "CAI-01", "name": "Nasr City", "name_ar": "مدينة نصر",
+    "city": "Cairo", "region": "Greater Cairo", "country_code": "EG", "currency": "EGP", "tz": "Africa/Cairo",
+    "areas": [["Nasr City", "مدينة نصر"], ["Heliopolis", "مصر الجديدة"], ["New Cairo", "القاهرة الجديدة"]]
+  },
+  {
+    "code": "GIZ-01", "name": "Sheikh Zayed", "name_ar": "الشيخ زايد",
+    "city": "Giza", "region": "Greater Cairo", "country_code": "EG", "currency": "EGP", "tz": "Africa/Cairo",
+    "areas": [["Sheikh Zayed", "الشيخ زايد"], ["6th of October", "السادس من أكتوبر"], ["Dokki", "الدقي"]]
+  },
+  {
+    "code": "ALX-02", "name": "Smouha", "name_ar": "سموحة",
+    "city": "Alexandria", "region": "North Coast", "country_code": "EG", "currency": "EGP", "tz": "Africa/Cairo",
+    "areas": [["Smouha", "سموحة"], ["Sidi Gaber", "سيدي جابر"], ["Miami", "ميامي"]]
+  },
+  {
+    "code": "RUH-01", "name": "Al Olaya", "name_ar": "العليا",
+    "city": "Riyadh", "region": "Central KSA", "country_code": "SA", "currency": "SAR", "tz": "Asia/Riyadh",
+    "areas": [["Al Olaya", "العليا"], ["Al Malqa", "الملقا"], ["Al Nakheel", "النخيل"]]
+  },
+  {
+    "code": "JED-01", "name": "Al Rawdah", "name_ar": "الروضة",
+    "city": "Jeddah", "region": "Western KSA", "country_code": "SA", "currency": "SAR", "tz": "Asia/Riyadh",
+    "areas": [["Al Rawdah", "الروضة"], ["Al Zahra", "الزهراء"], ["Obhur", "أبحر"]]
+  },
+  {
+    "code": "DXB-01", "name": "Deira", "name_ar": "ديرة",
+    "city": "Dubai", "region": "UAE", "country_code": "AE", "currency": "AED", "tz": "Asia/Dubai",
+    "areas": [["Deira", "ديرة"], ["Al Barsha", "البرشاء"], ["JLT", "أبراج بحيرات جميرا"]]
+  }
+]
