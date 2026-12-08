@@ -4,7 +4,16 @@
 
 Ops Intel ingests customer complaints in English and Arabic (Egyptian and Gulf dialects included), classifies and routes them with an LLM under a strict schema, tracks SLA deadlines, escalates critical incidents, and produces a weekly C-suite brief. **Every number in that brief is computed in SQL and checked by a grounding guard before it reaches an executive.**
 
-![Executive dashboard](docs/images/dashboard.png)
+Works with **OpenAI** or **Anthropic Claude** (picked automatically from whichever key you set), or fully offline.
+
+![Executive dashboard running live on OpenAI](docs/images/dashboard.png)
+
+<table>
+<tr>
+<td width="38%" valign="top"><b>Franco-Arabic WhatsApp complaint → triaged by the LLM</b><br><sub><code>ana tlbt order w welmandob b2alo 5 ayam mgash</code> is understood as Arabic, summarised in EN + AR, answered in Arabic by name, with the priority explained.</sub><br><br><img src="docs/images/simulator.png" alt="Live triage of a Franco-Arabic complaint"></td>
+<td width="62%" valign="top"><b>Executive brief written by the LLM, verified against SQL</b><br><sub>Every claim cites the snapshot keys it came from. <i>Verified grounded</i> means every number passed the numeric and attribution checks.</sub><br><br><img src="docs/images/brief_grounded.png" alt="Grounded executive brief"></td>
+</tr>
+</table>
 
 ---
 
@@ -16,6 +25,7 @@ Most "AI for operations" demos paste raw tickets into a chatbot and ask for a su
 |---|---|
 | LLM counts tickets, averages hours, computes week-over-week changes, and quietly gets them wrong | **PostgreSQL computes every KPI and delta.** The LLM never does arithmetic |
 | A hallucinated "SLA improved 12%" looks exactly like a real one | **Numeric grounding guard:** every number in the brief must exist in the SQL snapshot, or the brief is repaired or replaced |
+| A real number pinned on the wrong thing ("Delivery rose to 46" when 46 is the company total) | **Attribution check:** numbers next to a category, issue or branch must belong to it. [Found in a live run](#what-live-testing-with-a-real-llm-found) |
 | No audit trail for what the model saw | The exact `metrics_snapshot`, prompt version, tokens and latency are stored with every brief and LLM call |
 | API outage = no triage, no report | **Graceful degradation:** a bilingual rules engine and a deterministic template brief take over. Ingestion never returns 5xx because of the LLM |
 | Arabic treated as an afterthought | Enums are always canonical English for analytics. Summaries and replies come in the customer's language, and dialects are recognised |
@@ -38,7 +48,7 @@ flowchart LR
 
     subgraph API["FastAPI · app/"]
         ING[POST /api/tickets/ingest] --> TRI[Triage service]
-        TRI -->|forced tool call + &lt;ticket&gt; sandbox| LLM[(Claude)]
+        TRI -->|forced tool call + &lt;ticket&gt; sandbox| LLM[(OpenAI / Claude)]
         TRI -->|timeout / error / 2× invalid| RULES[Bilingual rules engine]
         TRI --> SLA[SLA policy → deadline]
         SLA --> TX{{One transaction}}
@@ -94,11 +104,11 @@ Re-centre the story on "now" at any time with `make reseed` (`.\scripts\ops.ps1 
 
 > **Ports.** The API is on host port **8080** and PostgreSQL on **5433**, so a locally installed Postgres on 5432 never conflicts. Change them with `API_HOST_PORT` / `POSTGRES_HOST_PORT`.
 
-### Live Claude vs offline mode
+### Live LLM vs offline mode
 
 | `.env` | Behaviour | Dashboard pill |
 |---|---|---|
-| `ANTHROPIC_API_KEY=` (empty) | Deterministic bilingual rules engine + template brief | `Offline Mock` |
+| no key | Deterministic bilingual rules engine + template brief | `Offline Mock` |
 | `ANTHROPIC_API_KEY=sk-ant-…` | Claude triage + Claude-written grounded brief | `Anthropic Live` |
 | `OPENAI_API_KEY=sk-…` | OpenAI triage + OpenAI-written grounded brief (same schemas, guards, fallbacks) | `OpenAI Live` |
 
@@ -203,13 +213,14 @@ Setup, environment variables and testing: [`n8n/README.md`](n8n/README.md). The 
 make test          # full suite in Docker against a disposable database   (Windows: .\scripts\ops.ps1 test)
 ```
 
-**133 tests**, every one run against a real PostgreSQL 16:
+**135 tests**, every one run against a real PostgreSQL 16:
 
 | Suite | Covers |
 |---|---|
 | `test_analytics_sql` | Hand-computed fixture: every KPI, WoW %, pp delta, breakdown and hotspot checked **exactly**; facts after `as_of` ignored; full seed cross-checked against an independent Python computation |
-| `test_grounding` | Rejecting hallucinated numbers, accepting formatting variants, unknown keys/tags; repair → success; double failure → template; `flag` policy; API outage; cache |
+| `test_grounding` | Rejecting hallucinated numbers, accepting formatting variants, unknown keys/tags; misattributed numbers rejected and correctly attributed ones (incl. the live false positive) accepted; repair → success; double failure → template; `flag` policy; API outage; cache |
 | `test_triage_schema` / `test_triage_service` | Contract validators, injection neutralisation, Egyptian/Gulf dialects, verbatim amounts (incl. Arabic-Indic digits); repair retry, timeout/API/unexpected-error fallbacks; Anthropic client wiring against a fake HTTP transport |
+| `test_openai_client` | Forced function call body, temperature handling for reasoning models, HTTP errors → fallback, missing/invalid call → validation error, provider auto-selection from keys |
 | `test_sla` | Deadline math, idempotent breach sweeper, outbox dispatcher retries → failure |
 | `test_api` / `test_reports_api` / `test_dashboard_meta` | Ingest, idempotency, validation envelopes, lifecycle state machine, late-resolution breach, pagination, API-key auth, analytics/brief endpoints, offline dashboard assets |
 | `test_seed_dataset` / `test_db_integration` | Determinism, bilingual invariants, the WoW story, constraints, generated columns |
@@ -224,7 +235,7 @@ ops-intel/
 ├── backend/
 │   ├── app/
 │   │   ├── analytics/sql/*.sql      ← every KPI lives here
-│   │   ├── llm/                     ← client protocol, Anthropic + mock, prompts, grounding guard
+│   │   ├── llm/                     ← client protocol, Anthropic + OpenAI + mock, prompts, grounding guard
 │   │   ├── services/                ← triage, rules engine, SLA, outbox, dispatcher, analytics, briefs
 │   │   ├── api/routes/              ← tickets, analytics, reports, notifications, meta, health
 │   │   ├── scheduler/jobs.py        ← SLA sweep · dispatch · weekly brief (advisory-locked)
@@ -233,16 +244,43 @@ ops-intel/
 │   │   └── seed.py                  ← deterministic 80-ticket bilingual story
 │   ├── alembic/versions/            ← 0001 schema · 0002 mock source · 0003 audit column fix
 │   ├── dashboard/                   ← index.html · app.js · styles.css · vendor/chart.umd.min.js
-│   └── tests/                       ← 133 tests
+│   └── tests/                       ← 135 tests
 ├── n8n/                             ← workflow templates, their generator and Code-node tests
 ├── examples/                        ← request bodies for the curl walkthrough
 └── docs/                            ← metric definitions · prompt design · API examples · demo script
 ```
 
+## What live testing with a real LLM found
+
+Everything passed offline, so the system was then run against the OpenAI API with the seeded data. Three things only showed up live:
+
+1. **Timeouts with a reasoning model.** `gpt-5.5` spent longer than the 30 s budget thinking, so triage fell back to the rules engine. It degraded as designed, with no lost tickets, but the AI path never ran. **Fix:** default to `gpt-5.4-mini` and a 60 s timeout. Triage now returns in seconds.
+2. **A real number in the wrong place.** The model wrote *"Delivery/Logistics volume rose 35.3% to 46 tickets"*. Both numbers exist in the snapshot, so the original guard passed it, but they are the **company** totals (Delivery was 18). **Fix:** an attribution check. When a clause names a category, issue theme or branch, its numbers must come from that entity's part of the snapshot. The prompt got a wrong/right example of exactly this mistake.
+3. **The new check was too strict.** It then rejected a correct headline, *"…driven by Delivery/Logistics and a drop in SLA compliance to 74.4%"*, because the KPI sat in the same clause as a category. The structured logs named the exact clause. **Fix:** a KPI named next to its number ("SLA compliance", "backlog", "breaches"…) makes that number legitimate. Plain "volume"/"tickets" doesn't count, so mistake 2 is still caught. Both sentences are now regression tests.
+
+The result is the brief shown at the top: written by the LLM, every figure attached to the right metric, and *Verified grounded*.
+
+<details>
+<summary><b>More screenshots</b></summary>
+
+**Root-cause patterns**, each tied to issue tags and branch evidence
+![Root causes](docs/images/brief_root_causes.png)
+
+**Week-over-week breakdowns** (current vs prior, computed in SQL)
+![Charts](docs/images/charts.png)
+
+**Recurring themes** with bilingual customer summaries
+![Themes](docs/images/themes.png)
+
+**Branch hotspots**
+![Branch hotspots](docs/images/branch_hotspots.png)
+
+</details>
+
 ## Limitations and next steps
 
 - **Calendar-hour SLAs.** Business-hour calendars per branch would be the next refinement.
-- **The grounding guard checks numbers, not meaning.** A real number used in the wrong sentence still passes. The required `evidence_metric_keys` make each claim auditable, and an LLM-as-judge pass could be added on top.
+- **The attribution check binds numbers to named entities, not to every metric.** In a sentence that names no category, issue, branch or KPI ("resolution improved by 4 hours"), a real-but-unrelated number still passes. The required `evidence_metric_keys` make each claim auditable, and an LLM-as-judge pass could be added on top.
 - **Status history isn't reconstructed** for past `as_of` views of the status snapshot. Backlog and SLA metrics are point-in-time correct.
 - **Single-tenant.** Multi-tenant row-level security, SSO for the dashboard, and PII redaction before the LLM call are the natural production hardening steps.
 
